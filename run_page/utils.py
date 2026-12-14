@@ -43,18 +43,26 @@ def to_date(ts):
         ts_fmts = ["%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f"]
         for ts_fmt in ts_fmts:
             try:
-                return datetime.strptime(ts, ts_fmt)  # noqa: DTZ007
+                return datetime.strptime(ts, ts_fmt)
             except ValueError:
                 pass
         raise ValueError(f"cannot parse timestamp {ts} into date")
 
 
 def make_activities_file(
-    sql_file, data_dir, json_file, file_suffix="gpx", activity_title_dict=None
+    sql_file,
+    data_dir,
+    json_file,
+    file_suffix="gpx",
+    activity_title_dict=None,
+    progress_callback=None,
 ):
     generator = Generator(sql_file)
     generator.sync_from_data_dir(
-        data_dir, file_suffix=file_suffix, activity_title_dict=activity_title_dict
+        data_dir,
+        file_suffix=file_suffix,
+        activity_title_dict=activity_title_dict,
+        progress_callback=progress_callback,
     )
     activities_list = generator.load()
     with open(json_file, "w") as f:

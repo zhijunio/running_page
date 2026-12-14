@@ -82,7 +82,13 @@ class Generator:
             sys.stdout.flush()
         self.session.commit()
 
-    def sync_from_data_dir(self, data_dir, file_suffix="gpx", activity_title_dict=None):
+    def sync_from_data_dir(
+        self,
+        data_dir,
+        file_suffix="gpx",
+        activity_title_dict=None,
+        progress_callback=None,
+    ):
         loader = track_loader.TrackLoader()
         tracks = loader.load_tracks(
             data_dir, file_suffix=file_suffix, activity_title_dict=activity_title_dict
@@ -94,7 +100,9 @@ class Generator:
 
         synced_files = []
 
-        for t in tracks:
+        for index, t in enumerate(tracks, start=1):
+            if progress_callback:
+                progress_callback(t, index, len(tracks))
             created = update_or_create_activity(
                 self.session, t.to_namedtuple(run_from=file_suffix)
             )
@@ -140,7 +148,7 @@ class Generator:
         last_date = None
         for activity in activities:
             # Determine running streak.
-            date = datetime.datetime.strptime(  # noqa: DTZ007
+            date = datetime.datetime.strptime(
                 activity.start_date_local, "%Y-%m-%d %H:%M:%S"  # type: ignore
             ).date()
             if last_date is None:

@@ -5,15 +5,18 @@ git clone git@github.com:yihong0618/running_page.git
 cd running_page
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r requirements.txt
+python -m pip install -e . -r requirements-dev.txt
 pnpm install
 pnpm develop
 ```
 
+Python 版本使用 `.python-version` 记录，依赖由 `pyproject.toml` 和 requirements 文件声明。项目使用标准库 `venv` 隔离依赖，运行 Python 脚本时使用 `.venv/bin/python`。
+
 2. 下载跑步数据：
 
 ```bash
-python3 run_page/keep_sync.py $KEEP_MOBILE $KEEP_PASSWORD --with-gpx --sync-types=running
+.venv/bin/python run_page/keep_sync.py $KEEP_MOBILE $KEEP_PASSWORD --with-gpx --sync-types=running
+.venv/bin/python run_page/coros_sync.py $COROS_ACCOUNT $COROS_PASSWORD
 
 echo "https://www.strava.com/oauth/authorize?client_id=${STRAVA_CLIENT_ID}&response_type=code&redirect_uri=http://localhost/exchange_token&approval_prompt=force&scope=read_all,profile:read_all,activity:read_all,profile:write,activity:write"
 
@@ -23,7 +26,7 @@ curl -X POST https://www.strava.com/oauth/token \
 -F code=686a5be979be1c749e92b0326a1dcb90a15f1345 \
 -F grant_type=authorization_code
 
-python3 run_page/keep_to_strava_sync.py $KEEP_MOBILE $KEEP_PASSWORD $STRAVA_CLIENT_ID $STRAVA_CLIENT_SECRET $STRAVA_REFRESH_TOKEN --sync-types running
+.venv/bin/python run_page/keep_to_strava_sync.py $KEEP_MOBILE $KEEP_PASSWORD $STRAVA_CLIENT_ID $STRAVA_CLIENT_SECRET $STRAVA_REFRESH_TOKEN --sync-types running
 ```
 3. 更新 github action
 

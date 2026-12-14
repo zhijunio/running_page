@@ -28,6 +28,30 @@ def randomword():
 options.default_user_agent = "running_page"
 # reverse the location (lat, lon) -> location detail
 g = Nominatim(user_agent=randomword())
+_LOCATION_CACHE = {}
+
+
+def _reverse_location(start_point):
+    """Resolve an activity location once per ~100 m grid cell per process."""
+    if not start_point:
+        return ""
+
+    # Activity starts often vary by a few GPS metres between runs from the
+    # same place. Rounding avoids repeating a slow network lookup for them.
+    key = (round(start_point.lat, 3), round(start_point.lon, 3))
+    if key not in _LOCATION_CACHE:
+        try:
+            location = g.reverse(
+                f"{start_point.lat}, {start_point.lon}",
+                language="zh-CN",
+                timeout=5,
+            )
+            _LOCATION_CACHE[key] = str(location) if location else ""
+        except Exception:  # noqa: BLE001
+            # A failed lookup should not block the import or be retried for
+            # every activity that starts in the same area.
+            _LOCATION_CACHE[key] = ""
+    return _LOCATION_CACHE[key]
 
 
 ACTIVITY_KEYS = [
@@ -107,26 +131,7 @@ def update_or_create_activity(session, run_activity):
             location_country = getattr(run_activity, "location_country", "")
             # or China for #176 to fix
             if not location_country and start_point or location_country == "China":
-                try:
-                    location_country = str(
-                        g.reverse(
-                            f"{start_point.lat}, {start_point.lon}",
-                            language="zh-CN",  # type: ignore
-                            timeout=15,
-                        )
-                    )
-                # limit (only for the first time)
-                except Exception:  # noqa: BLE001
-                    try:
-                        location_country = str(
-                            g.reverse(
-                                f"{start_point.lat}, {start_point.lon}",
-                                language="zh-CN",  # type: ignore
-                                timeout=15,
-                            )
-                        )
-                    except Exception:  # noqa: S110, BLE001
-                        pass
+                location_country = _reverse_location(start_point)
 
             activity = Activity(
                 run_id=run_activity.id,
