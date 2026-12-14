@@ -635,9 +635,7 @@ class Joyrun:
         for i in new_run_ids:
             run_data = self.get_single_run_record(i)
 
-            start_time = datetime.fromtimestamp(
-                run_data["runrecord"]["starttime"]
-            )
+            start_time = datetime.fromtimestamp(run_data["runrecord"]["starttime"])
 
             distance = run_data["runrecord"]["meter"]
 

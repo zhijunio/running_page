@@ -97,9 +97,7 @@ class Coros:
                         "label_id": label_id,
                         "sport_type": sport_type,
                         "date": activity.get("date"),
-                        "run_id": coros_start_time_to_run_id(
-                            activity.get("startTime")
-                        ),
+                        "run_id": coros_start_time_to_run_id(activity.get("startTime")),
                     }
                 )
 
@@ -111,11 +109,11 @@ class Coros:
 
         return all_activities_ids_types
 
-    async def download_activity(self, label_id, sport_type, file_type, activity_date=None):
+    async def download_activity(
+        self, label_id, sport_type, file_type, activity_date=None
+    ):
         date_label = format_activity_date(activity_date)
-        print(
-            f"[COROS] Downloading date={date_label} labelId={label_id}", flush=True
-        )
+        print(f"[COROS] Downloading date={date_label} labelId={label_id}", flush=True)
         if sport_type == 101 and file_type == "gpx":
             print(
                 f"[COROS] Skipped date={date_label} labelId={label_id}: "
@@ -156,7 +154,9 @@ class Coros:
             )
             return label_id, fname
         except httpx.HTTPStatusError as exc:
-            print(f"[COROS] Download failed date={date_label} labelId={label_id}: {exc}")
+            print(
+                f"[COROS] Download failed date={date_label} labelId={label_id}: {exc}"
+            )
         except Exception as exc:  # noqa: BLE001
             print(f"[COROS] Download error date={date_label} labelId={label_id}: {exc}")
         if file_path and os.path.exists(file_path):

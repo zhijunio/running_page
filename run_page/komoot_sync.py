@@ -275,9 +275,7 @@ class GpxCompiler:
                     point.time = start_date + timedelta(seconds=coord.time / 1000)
                 else:
 
-                    point.time = datetime.fromtimestamp(
-                        coord.time / 1000
-                    )
+                    point.time = datetime.fromtimestamp(coord.time / 1000)
 
             segment.points.append(point)
 
@@ -288,10 +286,7 @@ class GpxCompiler:
                     wp.elevation = poi.point.alt
                 if poi.point.time != poi.point.CONST_UNDEFINED:
 
-                    wp.time = datetime.fromtimestamp(
-                        poi.point.time / 1000
-                    )
-
+                    wp.time = datetime.fromtimestamp(poi.point.time / 1000)
 
                 wp.name = poi.name
                 wp.description = poi.description
@@ -453,9 +448,7 @@ def main(args):
     if args.start_date:
         try:
 
-            start_date = datetime.strptime(
-                args.start_date, "%Y-%m-%d"
-            ).date()
+            start_date = datetime.strptime(args.start_date, "%Y-%m-%d").date()
 
         except ValueError:
             print(f"Invalid start date format: {args.start_date}. Use YYYY-MM-DD")
@@ -464,9 +457,7 @@ def main(args):
     if args.end_date:
         try:
 
-            end_date = datetime.strptime(
-                args.end_date, "%Y-%m-%d"
-            ).date()
+            end_date = datetime.strptime(args.end_date, "%Y-%m-%d").date()
 
         except ValueError:
             print(f"Invalid end date format: {args.end_date}. Use YYYY-MM-DD")

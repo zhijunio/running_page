@@ -283,6 +283,7 @@ class YearSummaryDrawer(TracksDrawer):
                     total_time_s += moving_time.total_seconds()
                 else:
                     total_time_s += float(moving_time)
+            elif (
                 t.end_time
                 and t.start_time
                 and isinstance(t.end_time, datetime.datetime)

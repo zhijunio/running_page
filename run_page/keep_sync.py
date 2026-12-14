@@ -137,7 +137,9 @@ def _hr_sample_value(item):
     return None
 
 
-def _series_timestamp_to_deciseconds(raw_timestamp, activity_duration_seconds, start_time_ms):
+def _series_timestamp_to_deciseconds(
+    raw_timestamp, activity_duration_seconds, start_time_ms
+):
     if raw_timestamp is None:
         return None
     ts = float(raw_timestamp)
@@ -279,7 +281,7 @@ def parse_raw_data_to_nametuple(
         if (
             run_data["dataType"].startswith("outdoor")
             or run_data["dataType"] == "mountaineering"
-):
+        ):
             if with_gpx:
                 gpx_data = parse_points_to_gpx(
                     run_data,
@@ -475,9 +477,11 @@ def _tcx_time_base_ms(start_time_ms, run_points_data):
 
 def _tcx_point_time_iso(time_base_ms, timestamp_decisecond):
     timestamp_ms = time_base_ms + int(timestamp_decisecond or 0) * 100
-    return datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC).isoformat(
-        timespec="milliseconds"
-    ).replace("+00:00", "Z")
+    return (
+        datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC)
+        .isoformat(timespec="milliseconds")
+        .replace("+00:00", "Z")
+    )
 
 
 def _cross_km_timestamp_to_deciseconds(
@@ -685,9 +689,11 @@ def _append_tcx_track(
     if activity_distance is not None and route_distance > 0:
         distance_scale = float(activity_distance) / route_distance
         for point in points_with_distance:
-            point["cumulative_distance_meters"] = float(distance_offset) + (
-                point["cumulative_distance_meters"] - float(distance_offset)
-            ) * distance_scale
+            point["cumulative_distance_meters"] = (
+                float(distance_offset)
+                + (point["cumulative_distance_meters"] - float(distance_offset))
+                * distance_scale
+            )
     for point_with_distance in points_with_distance:
         _append_tcx_trackpoint(
             track,
@@ -805,9 +811,7 @@ def _distribute_lap_calories(total_calories, lap_specs):
     return allocated
 
 
-def _append_lap_heart_rate(
-    lap_element, average_heart_rate, maximum_heart_rate=None
-):
+def _append_lap_heart_rate(lap_element, average_heart_rate, maximum_heart_rate=None):
     average = _positive_metric(average_heart_rate)
     if average is not None:
         avg_el = ET.SubElement(lap_element, "AverageHeartRateBpm")
@@ -893,9 +897,7 @@ def _build_cross_km_lap_specs(run_data):
     if remainder_distance > MIN_REMAINDER_LAP_METERS and partial_time > 1.0:
         partial_split = splits[full_km_count] if len(splits) > full_km_count else None
         if partial_split is not None:
-            partial_time = _partial_lap_seconds(
-                total_duration, prev_dur, partial_split
-            )
+            partial_time = _partial_lap_seconds(total_duration, prev_dur, partial_split)
         partial_time = min(partial_time, max(0.0, total_duration - prev_dur))
         if partial_time > 0:
             lap_specs.append(
@@ -906,9 +908,7 @@ def _build_cross_km_lap_specs(run_data):
                         _split_heart_rate(partial_split) if partial_split else None
                     ),
                     "maximum_heart_rate": (
-                        _split_max_heart_rate(partial_split)
-                        if partial_split
-                        else None
+                        _split_max_heart_rate(partial_split) if partial_split else None
                     ),
                     "average_cadence": (
                         _average_cadence(partial_split) if partial_split else None
@@ -989,9 +989,7 @@ def parse_points_to_tcx(
         known_calories = sum(
             spec["calories"] for spec in lap_specs if spec.get("calories") is not None
         )
-        missing_specs = [
-            spec for spec in lap_specs if spec.get("calories") is None
-        ]
+        missing_specs = [spec for spec in lap_specs if spec.get("calories") is None]
         missing_calories = _distribute_lap_calories(
             max(0, round(float(calorie or 0)) - known_calories), missing_specs
         )
@@ -1006,9 +1004,7 @@ def parse_points_to_tcx(
     for point in run_points_data:
         if point.get("hr"):
             continue
-        point_hr = _resolve_point_hr(
-            point, hr_series, start_time_ms, activity_duration
-        )
+        point_hr = _resolve_point_hr(point, hr_series, start_time_ms, activity_duration)
         if point_hr:
             point["hr"] = point_hr
 
@@ -1048,9 +1044,7 @@ def parse_points_to_tcx(
             calories=calorie,
             average_cadence=_average_cadence(run_data),
             average_heart_rate=lap_avg_hr,
-            maximum_heart_rate=(run_data.get("heartRate") or {}).get(
-                "maxHeartRate"
-            ),
+            maximum_heart_rate=(run_data.get("heartRate") or {}).get("maxHeartRate"),
             sport_type=sport_type,
         )
         _append_tcx_track(
@@ -1090,8 +1084,7 @@ def parse_points_to_tcx(
                 sport_type=sport_type,
             )
             distance_offset = sum(
-                previous_spec["distance_meters"]
-                for previous_spec in lap_specs[:index]
+                previous_spec["distance_meters"] for previous_spec in lap_specs[:index]
             )
             _append_tcx_track(
                 activity_lap,
