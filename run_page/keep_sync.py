@@ -281,16 +281,15 @@ def parse_raw_data_to_nametuple(
         if (
             run_data["dataType"].startswith("outdoor")
             or run_data["dataType"] == "mountaineering"
-        ):
-            if with_gpx:
-                gpx_data = parse_points_to_gpx(
-                    run_data,
-                    run_points_data_gpx,
-                    KEEP2STRAVA[run_data["dataType"]],
-                )
-                elevation_gain = gpx_data.get_uphill_downhill().uphill
-                if str(keep_id) not in old_gpx_ids:
-                    download_keep_gpx(gpx_data.to_xml(), str(keep_id))
+        ) and with_gpx:
+            gpx_data = parse_points_to_gpx(
+                run_data,
+                run_points_data_gpx,
+                KEEP2STRAVA[run_data["dataType"]],
+            )
+            elevation_gain = gpx_data.get_uphill_downhill().uphill
+            if str(keep_id) not in old_gpx_ids:
+                download_keep_gpx(gpx_data.to_xml(), str(keep_id))
     else:
         print(f"ID {keep_id} no gps data")
 
